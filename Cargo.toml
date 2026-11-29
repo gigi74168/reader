@@ -1,0 +1,62 @@
+[package]
+name = "reader"
+version = "0.1.0"
+edition = "2021"
+description = "Lit à voix haute le texte sélectionné, avec une voix neuronale locale."
+license = "MIT"
+repository = "https://github.com/gigi74168/reader"
+rust-version = "1.85"
+
+[dependencies]
+# Moteur de synthèse vocale (lié statiquement avec onnxruntime).
+sherpa-onnx = "=2.0.3"
+# Sortie audio multiplateforme (WASAPI / ALSA / PulseAudio / PipeWire).
+rodio = { version = "0.23", default-features = false, features = ["playback"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+directories = "6"
+anyhow = "1"
+log = "0.4"
+simplelog = "0.12"
+
+[target.'cfg(windows)'.dependencies]
+tray-icon = { version = "0.27", default-features = false }
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_Console",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_Accessibility",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Icône de notification (StatusNotifierItem via D-Bus, sans GTK).
+ksni = { version = "0.3", default-features = false, features = ["async-io", "blocking"] }
+# Portail XDG GlobalShortcuts (Wayland).
+ashpd = { version = "0.14", default-features = false, features = ["async-io", "global_shortcuts"] }
+futures-lite = "2"
+# X11 : écoute passive du clavier (XInput2) et sélection PRIMARY.
+x11rb = { version = "0.14", features = ["xinput"] }
+# Wayland : sélection primaire via le protocole data-control (KDE, wlroots…).
+wl-clipboard-rs = "0.9"
+# Mode optionnel : lecture passive de /dev/input (groupe « input »).
+evdev = "0.13"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

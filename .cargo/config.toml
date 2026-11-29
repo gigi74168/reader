@@ -1,0 +1,3 @@
+# Windows : runtime C statique (sherpa-onnx est compilé en /MT) ; aucune DLL Visual C++ à installer.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
