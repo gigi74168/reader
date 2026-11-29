@@ -73,6 +73,8 @@ assets = [
     ["packaging/io.github.gigi74168.Reader.desktop", "usr/share/applications/", "644"],
     ["assets/icon.png", "usr/share/icons/hicolor/256x256/apps/io.github.gigi74168.Reader.png", "644"],
     ["THIRD_PARTY_LICENSES.md", "usr/share/doc/reader/", "644"],
+    ["LICENSE", "usr/share/doc/reader/", "644"],
+    ["licenses/Supertonic-3-OpenRAIL-M.txt", "usr/share/doc/reader/", "644"],
     ["README.md", "usr/share/doc/reader/", "644"],
 ]
 

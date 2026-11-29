@@ -7,8 +7,8 @@ Reader est sous licence MIT (voir `LICENSE`). Il embarque les composants suivant
 - **Poids du modèle : licence OpenRAIL-M.** Gratuite et redistribuable, avec des
   **restrictions d'usage** : pas d'utilisation illégale, pas d'usurpation d'identité ni
   de deepfake trompeur, pas de désinformation, etc. Ce n'est donc pas une licence
-  « open source » au sens strict de l'OSI. Le texte complet est installé avec l'appli
-  (`voices/supertonic-3/MODEL_LICENSE`). En redistribuant Reader, vous devez le joindre
+  « open source » au sens strict de l'OSI. Texte complet : `licenses/Supertonic-3-OpenRAIL-M.txt`
+  (installé aussi sous `voices/supertonic-3/MODEL_LICENSE`). En redistribuant Reader, vous devez le joindre
   et en respecter les restrictions.
 - Code d'exemple et fichiers de configuration du modèle : licence MIT, Copyright (c) 2025 Supertone Inc.
   (`voices/supertonic-3/LICENSE`).

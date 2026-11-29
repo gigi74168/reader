@@ -52,6 +52,7 @@ Source: "..\target\release\reader.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\voices\supertonic-3\*"; DestDir: "{app}\voices\supertonic-3"; Flags: ignoreversion recursesubdirs
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"
 Source: "..\THIRD_PARTY_LICENSES.md"; DestDir: "{app}"
+Source: "..\licenses\*"; DestDir: "{app}\licenses"
 Source: "..\README.md"; DestDir: "{app}"
 
 [Icons]

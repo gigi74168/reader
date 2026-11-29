@@ -212,7 +212,8 @@ src/
 - Reader : **MIT** (voir [LICENSE](LICENSE)).
 - Modèle vocal **Supertonic 3** de Supertone Inc. : poids sous licence **OpenRAIL-M**. Ils sont gratuits et
   redistribuables, mais avec des restrictions d'usage (pas d'usurpation d'identité, de deepfake trompeur,
-  d'usage illégal…). Le texte complet est installé avec l'appli (`voices/supertonic-3/MODEL_LICENSE`).
+  d'usage illégal…). Texte complet : [licenses/Supertonic-3-OpenRAIL-M.txt](licenses/Supertonic-3-OpenRAIL-M.txt).
+  Ces restrictions font partie des conditions d'utilisation de Reader (voir la fin de [LICENSE](LICENSE)).
 - Moteur **sherpa-onnx** : Apache-2.0 ; **ONNX Runtime** : MIT.
 - Détail de toutes les dépendances : [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 

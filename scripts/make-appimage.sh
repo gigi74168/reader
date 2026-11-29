@@ -16,7 +16,7 @@ cp packaging/io.github.gigi74168.Reader.desktop "$appdir/usr/share/applications/
 cp packaging/io.github.gigi74168.Reader.desktop "$appdir/"
 cp assets/icon.png "$appdir/usr/share/icons/hicolor/256x256/apps/io.github.gigi74168.Reader.png"
 cp assets/icon.png "$appdir/io.github.gigi74168.Reader.png"
-cp LICENSE THIRD_PARTY_LICENSES.md "$appdir/usr/share/reader/"
+cp -r LICENSE THIRD_PARTY_LICENSES.md licenses "$appdir/usr/share/reader/"
 
 # Point d'entrée : lance le binaire en transmettant les arguments (--toggle, --quit…).
 cat > "$appdir/AppRun" <<'RUN'

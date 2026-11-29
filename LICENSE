@@ -19,3 +19,30 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+--------------------------------------------------------------------------------
+VOICE MODEL / MODÈLE VOCAL
+
+The MIT License above covers Reader's source code and executable only. The
+voice model shipped with Reader (folder "voices/supertonic-3", Supertonic 3 by
+Supertone Inc.) is NOT covered by the MIT License. It is distributed under the
+BigScience Open RAIL-M License, whose full text is in
+"licenses/Supertonic-3-OpenRAIL-M.txt" (also installed as
+"voices/supertonic-3/MODEL_LICENSE").
+
+As required by paragraph 4(a) of that license, the use-based restrictions of
+its paragraph 5 and Attachment A apply to you and are an enforceable part of
+the terms under which Reader is distributed: by using Reader, you agree not to
+use the voice model in any of the ways listed in Attachment A (for example:
+illegal use, impersonation or deepfakes without consent, harassment,
+disinformation meant to harm others, harming minors).
+
+La licence MIT ci-dessus couvre uniquement le code source et l'exécutable de
+Reader. Le modèle vocal fourni avec Reader (Supertonic 3, Supertone Inc.) est
+distribué sous la licence BigScience Open RAIL-M (texte complet dans
+« licenses/Supertonic-3-OpenRAIL-M.txt »). Conformément à son paragraphe 4(a),
+ses restrictions d'usage (paragraphe 5 et annexe A) s'appliquent à vous : en
+utilisant Reader, vous acceptez de ne pas utiliser le modèle vocal pour l'un des
+usages interdits de l'annexe A (usage illégal, usurpation d'identité ou
+deepfake sans consentement, harcèlement, désinformation visant à nuire,
+atteinte aux mineurs…).

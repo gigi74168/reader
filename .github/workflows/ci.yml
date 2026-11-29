@@ -48,9 +48,9 @@ jobs:
         if: runner.os == 'Linux'
         run: scripts/fetch-voices.sh
 
-      - name: Licence du modèle (affichée pour relecture)
+      - name: La copie de la licence du modèle dans le dépôt est à jour
         if: runner.os == 'Linux'
-        run: test -s voices/supertonic-3/MODEL_LICENSE && cat voices/supertonic-3/MODEL_LICENSE
+        run: diff -w <(tr -d '\r' < voices/supertonic-3/MODEL_LICENSE) licenses/Supertonic-3-OpenRAIL-M.txt
 
       - name: Téléchargement du modèle vocal (Windows)
         if: runner.os == 'Windows'
