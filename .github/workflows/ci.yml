@@ -65,7 +65,7 @@ jobs:
         run: cargo clippy --all-targets --locked -- -D warnings
 
       - name: Tests
-        run: cargo test --release --locked -- --nocapture
+        run: cargo test --release --locked -- --nocapture --test-threads=1
 
       - name: Échantillons audio (une voix FR par voix disponible + anglais)
         shell: bash
