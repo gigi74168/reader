@@ -3,7 +3,7 @@
 
 use std::num::NonZero;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -13,6 +13,12 @@ use anyhow::{anyhow, Result};
 
 use crate::controller::SpeechOutput;
 use crate::tts::{Audio, Engine, Voice};
+
+/// Vrai pendant une lecture (consulté par la fenêtre de réglages via l'appli principale).
+pub static SPEAKING: AtomicBool = AtomicBool::new(false);
+/// Numéro de la lecture en cours, pour qu'une lecture interrompue ne remette pas
+/// `SPEAKING` à faux pendant la suivante.
+static SESSION: AtomicU64 = AtomicU64::new(0);
 
 /// Une lecture en cours.
 struct Session {
@@ -108,6 +114,8 @@ impl SpeechOutput for Speaker {
         let cancel = Arc::new(AtomicBool::new(false));
         let finished = Arc::new(AtomicBool::new(false));
         self.session = Some(Session { cancel: cancel.clone(), finished: finished.clone() });
+        let id = SESSION.fetch_add(1, Ordering::SeqCst) + 1;
+        SPEAKING.store(true, Ordering::SeqCst);
 
         // Petite file : on garde au plus 2 morceaux d'avance pour limiter la mémoire.
         let (tx, rx) = mpsc::sync_channel::<Audio>(2);
@@ -148,6 +156,9 @@ impl SpeechOutput for Speaker {
                 log::error!("Lecture audio impossible : {e:#}");
             }
             finished.store(true, Ordering::Relaxed);
+            if SESSION.load(Ordering::SeqCst) == id {
+                SPEAKING.store(false, Ordering::SeqCst);
+            }
         });
     }
 
@@ -155,6 +166,7 @@ impl SpeechOutput for Speaker {
         if let Some(s) = self.session.take() {
             s.cancel.store(true, Ordering::Relaxed);
         }
+        SPEAKING.store(false, Ordering::SeqCst);
     }
 
     fn is_speaking(&self) -> bool {

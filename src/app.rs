@@ -21,6 +21,12 @@ pub enum AppEvent {
     Hotkey,
     /// Clic sur une entrée du menu (identifiant de l'entrée).
     Menu(String),
+    /// La fenêtre de réglages a modifié settings.json : on le relit.
+    Reload,
+    /// Écouter une voix (absent : voix choisie) avec un texte (absent : phrase d'exemple).
+    Test { voice: Option<u8>, text: Option<String> },
+    /// Arrêter la lecture en cours.
+    Stop,
 }
 
 pub struct Core<S: SelectionSource> {
@@ -50,6 +56,10 @@ impl<S: SelectionSource> Core<S> {
     }
 
     pub fn menu(&self) -> Vec<Entry> {
+        // Sous Windows, les réglages sont dans la fenêtre : le menu se limite à l'essentiel.
+        #[cfg(windows)]
+        return tray::build_compact();
+        #[cfg(not(windows))]
         tray::build(&self.settings, autostart::is_enabled(), &self.status)
     }
 
@@ -70,6 +80,24 @@ impl<S: SelectionSource> Core<S> {
                     }
                     None => log::warn!("Entrée de menu inconnue : {id}"),
                 },
+                Ok(AppEvent::Reload) => {
+                    self.reload();
+                    refresh_menu(self.menu());
+                }
+                Ok(AppEvent::Test { voice, text }) => {
+                    let mut s = self.settings.clone();
+                    if let Some(v) = voice {
+                        s.voice = v;
+                    }
+                    let sample = text.unwrap_or_else(|| short_sample(&s));
+                    use crate::controller::SpeechOutput;
+                    self.controller.output.stop();
+                    log::info!("Écoute depuis la fenêtre : {:?}", self.controller.speak_text(&sample, &s));
+                }
+                Ok(AppEvent::Stop) => {
+                    use crate::controller::SpeechOutput;
+                    self.controller.output.stop();
+                }
                 Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => break,
             }
@@ -80,6 +108,18 @@ impl<S: SelectionSource> Core<S> {
         }
         self.controller.output.shutdown();
         log::info!("Reader quitté");
+    }
+
+    /// Relit les réglages modifiés par la fenêtre et applique le nouveau raccourci.
+    fn reload(&mut self) {
+        self.settings = Settings::load(&self.settings_path);
+        if let Some(chord) = Chord::parse(&self.settings.hotkey) {
+            if self.detector.lock().unwrap().chord() != chord {
+                self.detector.lock().unwrap().set_chord(chord);
+                self.status = refresh_status(&self.status, &self.settings.hotkey);
+                log::info!("Nouveau raccourci : {}", self.settings.hotkey);
+            }
+        }
     }
 
     /// Applique une action du menu. Renvoie `true` si le menu doit être redessiné.
@@ -112,6 +152,11 @@ impl<S: SelectionSource> Core<S> {
             }
             MenuAction::OpenConfig => {
                 open_folder(self.settings_path.parent().unwrap_or(&self.settings_path));
+                return false;
+            }
+            MenuAction::OpenWindow => {
+                #[cfg(windows)]
+                crate::gui::open_window();
                 return false;
             }
             MenuAction::Quit => return false,
@@ -147,7 +192,16 @@ fn test_sentence(s: &Settings) -> String {
     }
 }
 
-fn open_folder(path: &std::path::Path) {
+/// Extrait court pour comparer les voix depuis la fenêtre.
+fn short_sample(s: &Settings) -> String {
+    let name = tray::voice_label(s.voice);
+    match controller::voice_for(s, "").lang {
+        Lang::Fr => format!("Bonjour, je suis la voix {name}. Voici comment je lis vos textes."),
+        Lang::En => format!("Hello, I am voice {name}. This is how I read your texts."),
+    }
+}
+
+pub fn open_folder(path: &std::path::Path) {
     let _ = std::fs::create_dir_all(path);
     #[cfg(windows)]
     let cmd = "explorer";

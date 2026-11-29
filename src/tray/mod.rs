@@ -39,6 +39,8 @@ pub enum MenuAction {
     Hotkey(String),
     Autostart,
     OpenConfig,
+    /// Ouvrir la fenêtre de réglages (Windows).
+    OpenWindow,
     Quit,
 }
 
@@ -109,6 +111,16 @@ pub fn build(s: &Settings, autostart: bool, status: &str) -> Vec<Entry> {
     ]
 }
 
+/// Menu réduit (Windows) : tout le reste est dans la fenêtre de réglages.
+pub fn build_compact() -> Vec<Entry> {
+    vec![
+        Entry::Item { id: "open".into(), label: "Ouvrir Reader".into() },
+        Entry::Item { id: "test".into(), label: "Tester la voix".into() },
+        Entry::Separator,
+        Entry::Item { id: "quit".into(), label: "Quitter".into() },
+    ]
+}
+
 /// « 1.25 » → « 1,25 » ; « 1.0 » → « 1 ».
 fn format_num(v: f32) -> String {
     let s = format!("{v:.2}");
@@ -132,6 +144,7 @@ pub fn parse(id: &str) -> Option<MenuAction> {
         "hotkey" => MenuAction::Hotkey(value.to_string()),
         "autostart" => MenuAction::Autostart,
         "config" => MenuAction::OpenConfig,
+        "open" => MenuAction::OpenWindow,
         "quit" => MenuAction::Quit,
         _ => return None,
     })
@@ -155,6 +168,7 @@ mod tests {
     fn every_menu_id_parses() {
         let mut ids = Vec::new();
         all_ids(&build(&Settings::default(), false, "ok"), &mut ids);
+        all_ids(&build_compact(), &mut ids);
         assert!(ids.len() > 20);
         for id in ids {
             assert!(parse(&id).is_some(), "identifiant non reconnu : {id}");

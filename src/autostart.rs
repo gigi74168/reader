@@ -29,9 +29,9 @@ pub fn desktop_entry(exe: &Path) -> String {
     )
 }
 
-/// Valeur de registre Run (Windows) : chemin entre guillemets.
+/// Valeur de registre Run (Windows) : chemin entre guillemets, sans fenêtre au démarrage.
 pub fn run_value(exe: &Path) -> String {
-    format!("\"{}\"", exe.display())
+    format!("\"{}\" --background", exe.display())
 }
 
 #[cfg(target_os = "linux")]
@@ -125,7 +125,7 @@ mod tests {
     fn run_value_is_quoted() {
         assert_eq!(
             run_value(Path::new(r"C:\Program Files\Reader\reader.exe")),
-            r#""C:\Program Files\Reader\reader.exe""#
+            r#""C:\Program Files\Reader\reader.exe" --background"#
         );
     }
 }
