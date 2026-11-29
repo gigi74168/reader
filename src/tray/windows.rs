@@ -4,7 +4,7 @@ use std::sync::mpsc::Sender;
 
 use anyhow::Result;
 use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
-use tray_icon::{Icon, TrayIcon, TrayIconBuilder};
+use tray_icon::{Icon, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 
 use super::Entry;
 use crate::app::AppEvent;
@@ -20,11 +20,17 @@ impl Tray {
         MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |e: MenuEvent| {
             let _ = tx.send(AppEvent::Menu(e.id.0.clone()));
         })));
+        // Clic gauche sur l'icône : fenêtre de réglages. Clic droit : petit menu.
+        TrayIconEvent::set_event_handler(Some(|e: TrayIconEvent| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e {
+                crate::gui::open_window();
+            }
+        }));
         let icon = TrayIconBuilder::new()
             .with_tooltip("Reader : lecture à voix haute")
             .with_icon(Icon::from_rgba(crate::icon::RGBA_32.to_vec(), 32, 32)?)
             .with_menu(Box::new(build_menu(entries)?))
-            .with_menu_on_left_click(true)
+            .with_menu_on_left_click(false)
             .build()?;
         Ok(Tray { icon })
     }

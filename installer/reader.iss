@@ -40,8 +40,8 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 [CustomMessages]
 fr.Autostart=Lancer Reader à l'ouverture de session
 en.Autostart=Start Reader when I sign in
-fr.LaunchNow=Lancer Reader maintenant
-en.LaunchNow=Launch Reader now
+fr.LaunchNow=Lancer Reader et ouvrir ses réglages
+en.LaunchNow=Launch Reader and open its settings
 
 [Tasks]
 Name: "autostart"; Description: "{cm:Autostart}"
@@ -53,6 +53,7 @@ Source: "..\voices\supertonic-3\*"; DestDir: "{app}\voices\supertonic-3"; Flags:
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"
 Source: "..\THIRD_PARTY_LICENSES.md"; DestDir: "{app}"
 Source: "..\licenses\*"; DestDir: "{app}\licenses"
+Source: "..\assets\fonts\OFL.txt"; DestDir: "{app}\licenses"; DestName: "Atkinson-Hyperlegible-Next-OFL.txt"
 Source: "..\README.md"; DestDir: "{app}"
 
 [Icons]
@@ -62,9 +63,10 @@ Name: "{autodesktop}\Reader"; Filename: "{app}\reader.exe"; Tasks: desktopicon
 [Registry]
 ; Même valeur que celle écrite par le menu « Lancer au démarrage » de l'appli.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Reader"; \
-  ValueData: """{app}\reader.exe"""; Tasks: autostart; Flags: uninsdeletevalue
+  ValueData: """{app}\reader.exe"" --background"; Tasks: autostart; Flags: uninsdeletevalue
 
 [Run]
+; Sans option : démarre Reader et ouvre sa fenêtre de réglages.
 Filename: "{app}\reader.exe"; Description: "{cm:LaunchNow}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
@@ -74,6 +76,8 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/IM reader.exe /F"; Flags: runhidde
 [UninstallDelete]
 ; Réglages et journal (%APPDATA%\Reader).
 Type: filesandordirs; Name: "{userappdata}\Reader"
+; Données de la fenêtre de réglages (WebView2).
+Type: filesandordirs; Name: "{localappdata}\Reader"
 
 [Code]
 // Retire aussi la valeur de démarrage si elle a été créée depuis le menu de l'appli.

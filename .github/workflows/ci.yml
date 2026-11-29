@@ -67,6 +67,11 @@ jobs:
       - name: Tests
         run: cargo test --release --locked -- --nocapture --test-threads=1
 
+      - name: La fenêtre de réglages s'ouvre (WebView2)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: target/release/reader --settings --self-test
+
       - name: Échantillons audio (une voix FR par voix disponible + anglais)
         shell: bash
         run: |

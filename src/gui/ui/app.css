@@ -1,0 +1,282 @@
+/* Fenêtre de réglages de Reader.
+   Palette dérivée de l'icône ardoise ; une seule famille (Atkinson Hyperlegible Next,
+   dessinée pour la lisibilité). Suit le thème clair/sombre de Windows. */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: block;
+}
+
+:root {
+  --ink: #2d3748;        /* ardoise de l'icône : texte principal */
+  --ink-soft: #5b6678;   /* texte secondaire (contraste AA sur papier) */
+  --paper: #f4f6f9;      /* fond, gris froid */
+  --surface: #ffffff;    /* champs et voix */
+  --line: #d8dee7;       /* traits */
+  --accent: #0e7c86;     /* lagon : voix choisie, curseurs, bouton principal */
+  --accent-ink: #ffffff;
+  --accent-wash: #e3f1f2;
+  --danger: #b42318;
+
+  --step--1: 13px;
+  --step-0: 15px;
+  --step-1: 20px;
+  --radius-chip: 999px;
+  --radius-field: 8px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e5e9f0;
+    --ink-soft: #a3adbd;
+    --paper: #151a23;
+    --surface: #1e2531;
+    --line: #333d4d;
+    --accent: #3db5ad;
+    --accent-ink: #0d1b1f;
+    --accent-wash: #1b3438;
+    --danger: #ff8a80;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Atkinson Hyperlegible Next", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  font-size: var(--step-0);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 24px 20px;
+}
+
+button, input, select { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* En-tête : identité, état, et la signature de la voix (l'élément marquant). */
+.masthead { padding: 18px 0 2px; }
+.identity { display: flex; align-items: center; gap: 12px; }
+.identity img { border-radius: 9px; }
+h1 { margin: 0; font-size: var(--step-1); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+.status { margin: 0; font-size: var(--step--1); color: var(--ink-soft); }
+.status.speaking { color: var(--accent); }
+.status.offline { color: var(--danger); }
+
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 44px;
+  margin-top: 14px;
+}
+.wave i {
+  flex: 1;
+  height: calc(var(--h) * 100%);
+  min-height: 3px;
+  border-radius: 2px;
+  background: var(--ink);
+  opacity: 0.18;
+  transform-origin: center;
+  transition: height 0.35s ease, opacity 0.35s ease, background-color 0.35s ease;
+}
+.wave.speaking i {
+  background: var(--accent);
+  opacity: 0.9;
+  animation: speak 0.9s ease-in-out infinite alternate;
+  animation-delay: calc(var(--d) * -1s);
+}
+@keyframes speak {
+  from { transform: scaleY(0.35); }
+  to { transform: scaleY(1); }
+}
+
+/* Sections : séparées par l'espace et la typographie, sans cadres. */
+section { padding: 14px 0 2px; }
+section + section, details { border-top: 1px solid var(--line); }
+h2 { margin: 0 0 2px; font-size: var(--step-0); font-weight: 600; }
+.hint { margin: 0 0 10px; font-size: var(--step--1); color: var(--ink-soft); }
+
+/* Voix */
+.voices {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+}
+.group-name { font-size: var(--step--1); color: var(--ink-soft); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip.playing { box-shadow: 0 0 0 3px var(--accent-wash); }
+
+.trial { display: flex; gap: 8px; margin-bottom: 8px; }
+.trial input {
+  flex: 1; min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+}
+.trial input::placeholder { color: var(--ink-soft); }
+
+button.primary, #change-key {
+  padding: 9px 16px;
+  border-radius: var(--radius-field);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 96px;
+}
+#change-key { background: transparent; color: var(--accent); min-width: 0; }
+button.primary:hover { filter: brightness(1.08); }
+#change-key:hover { background: var(--accent-wash); }
+
+/* Lignes de réglage : libellé, contrôle, valeur. */
+.row {
+  display: grid;
+  grid-template-columns: 7.5em 1fr 4.2em;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+}
+.row > output { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.row .segmented, .row select { grid-column: 2 / 4; }
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 22px; background: transparent; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 50%), var(--line) var(--fill, 50%));
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; margin-top: -7px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--accent);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-field);
+  overflow: hidden;
+  background: var(--surface);
+}
+.segmented button {
+  flex: 1;
+  padding: 7px 10px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.segmented button + button { border-left: 1px solid var(--line); }
+.segmented button[aria-checked="true"] { background: var(--accent-wash); color: var(--accent); font-weight: 600; }
+
+select {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+}
+
+/* Raccourci affiché comme des touches de clavier. */
+.shortcut { grid-template-columns: 1fr auto; }
+.keys { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 36px; }
+.keys kbd {
+  font: inherit;
+  font-weight: 600;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: 7px;
+  background: var(--surface);
+}
+.keys .plus { color: var(--ink-soft); }
+.keys.capturing { color: var(--accent); }
+.shortcut + .hint { margin-top: 6px; }
+
+.switch { display: flex; align-items: center; gap: 10px; padding: 4px 0 10px; cursor: pointer; }
+.switch input {
+  -webkit-appearance: none; appearance: none;
+  width: 38px; height: 22px; margin: 0; flex: none;
+  border-radius: 999px; background: var(--line); position: relative; cursor: pointer;
+  transition: background-color 0.15s;
+}
+.switch input::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 16px; height: 16px; border-radius: 50%; background: var(--surface);
+  transition: transform 0.15s;
+}
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { transform: translateX(16px); }
+
+details { padding: 10px 0; }
+summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+details[open] summary { margin-bottom: 8px; }
+.links { display: flex; gap: 18px; flex-wrap: wrap; padding-top: 6px; }
+
+button.link {
+  border: 0; padding: 0; background: none; cursor: pointer;
+  color: var(--accent); text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* Bandeau de confirmation ou d'erreur, toujours visible en bas de la fenêtre. */
+.message {
+  position: fixed;
+  left: 16px; right: 16px; bottom: 16px;
+  max-width: 528px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  border-radius: var(--radius-field);
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--step--1);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+.message.error { border-color: var(--danger); color: var(--danger); }
+
+footer { margin-top: 14px; font-size: var(--step--1); color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .wave.speaking i { animation: none; }
+  * { transition: none !important; }
+}

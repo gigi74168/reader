@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Réglages de Reader</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="identity">
+      <img src="icon.png" alt="" width="36" height="36">
+      <div>
+        <h1>Reader</h1>
+        <p id="status" class="status" role="status">Chargement…</p>
+      </div>
+    </div>
+    <!-- Signature de la voix choisie : s'anime seulement pendant une lecture. -->
+    <div id="wave" class="wave" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <section aria-labelledby="h-voice">
+      <h2 id="h-voice">Voix</h2>
+      <p class="hint">Cliquez sur une voix pour la choisir et l'entendre.</p>
+      <div class="voices" role="radiogroup" aria-labelledby="h-voice">
+        <span class="group-name" id="g-f">Féminines</span>
+        <div class="chips" id="voices-f" aria-labelledby="g-f"></div>
+        <span class="group-name" id="g-m">Masculines</span>
+        <div class="chips" id="voices-m" aria-labelledby="g-m"></div>
+      </div>
+      <form class="trial" id="trial">
+        <label class="visually-hidden" for="trial-text">Texte d'essai</label>
+        <input id="trial-text" type="text" maxlength="400" autocomplete="off"
+               placeholder="Tapez une phrase pour l'essayer">
+        <button id="listen" type="submit" class="primary">Écouter</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="h-reading">
+      <h2 id="h-reading">Lecture</h2>
+      <div class="row">
+        <label for="speed">Vitesse</label>
+        <input id="speed" type="range" min="0.5" max="2" step="0.05">
+        <output id="speed-out" for="speed"></output>
+      </div>
+      <div class="row">
+        <label for="volume">Volume</label>
+        <input id="volume" type="range" min="0" max="1" step="0.05">
+        <output id="volume-out" for="volume"></output>
+      </div>
+      <div class="row">
+        <span id="lang-label">Langue</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="lang-label" id="language">
+          <button type="button" role="radio" data-value="auto">Automatique</button>
+          <button type="button" role="radio" data-value="fr">Français</button>
+          <button type="button" role="radio" data-value="en">English</button>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-shortcut">
+      <h2 id="h-shortcut">Raccourci</h2>
+      <div class="row shortcut">
+        <span id="keys" class="keys" aria-live="polite"></span>
+        <button id="change-key" type="button">Modifier</button>
+      </div>
+      <p id="key-help" class="hint">Sélectionnez un texte n'importe où, puis appuyez sur ce raccourci. Appuyez à nouveau pour arrêter.</p>
+      <label class="switch">
+        <input id="autostart" type="checkbox" role="switch">
+        <span>Lancer Reader à l'ouverture de session</span>
+      </label>
+    </section>
+
+    <details>
+      <summary>Options avancées</summary>
+      <div class="row">
+        <label for="quality">Qualité</label>
+        <input id="quality" type="range" min="4" max="12" step="1">
+        <output id="quality-out" for="quality"></output>
+      </div>
+      <div class="row">
+        <label for="unload">Libérer la mémoire</label>
+        <select id="unload">
+          <option value="5">après 5 min sans lecture</option>
+          <option value="10">après 10 min sans lecture</option>
+          <option value="30">après 30 min sans lecture</option>
+          <option value="0">jamais (lecture toujours instantanée)</option>
+        </select>
+      </div>
+      <div class="links">
+        <button type="button" class="link" data-open="config">Ouvrir le dossier des réglages</button>
+        <button type="button" class="link" data-open="log">Voir le journal</button>
+      </div>
+    </details>
+  </main>
+
+  <p id="message" class="message" role="alert" hidden></p>
+
+  <footer>
+    <span id="version">Reader</span>, logiciel libre (MIT). Voix Supertonic 3, licence OpenRAIL-M.
+    <button type="button" class="link" data-open="licenses">Licences</button>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

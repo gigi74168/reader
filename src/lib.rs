@@ -3,6 +3,7 @@
 pub mod app;
 pub mod autostart;
 pub mod controller;
+pub mod gui;
 pub mod hotkey;
 pub mod icon;
 #[cfg(target_os = "linux")]

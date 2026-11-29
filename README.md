@@ -56,7 +56,30 @@ Sans elle, Reader fonctionne quand même, mais sans menu (pour quitter : `reader
 Le raccourci se déclenche au **relâchement**, et seulement si aucune autre touche n'a été
 pressée entre-temps. AltGr garde donc son rôle habituel : **@ # € { } [ ]** se tapent normalement.
 
-Menu de l'icône (clic droit ou gauche) :
+### Fenêtre de réglages (Windows)
+
+Cliquez sur l'icône de Reader dans la zone de notification, ou lancez Reader depuis le menu Démarrer.
+
+<p align="center">
+  <img src="docs/reglages-clair.png" width="340" alt="Fenêtre de réglages de Reader, thème clair">
+  <img src="docs/reglages-sombre.png" width="340" alt="Fenêtre de réglages de Reader, thème sombre">
+</p>
+
+- **Voix** : 5 voix féminines et 5 masculines. Un clic sur une voix la choisit et vous la fait entendre.
+  Tapez votre propre phrase pour l'essayer, puis cliquez sur **Écouter** (ou **Arrêter**).
+- **Vitesse**, **volume** et **langue** (détection automatique, français ou anglais) : appliqués immédiatement.
+- **Raccourci** : cliquez sur **Modifier**, puis appuyez sur la combinaison voulue.
+- **Lancer Reader à l'ouverture de session** : Reader démarre alors discrètement, sans ouvrir de fenêtre.
+- **Options avancées** : qualité de la voix, libération de la mémoire, dossier des réglages, journal.
+
+La fenêtre suit le thème clair ou sombre de Windows. Elle utilise WebView2, déjà présent dans Windows 10 et 11.
+Elle ne consomme de la mémoire que lorsqu'elle est ouverte.
+
+Le clic droit sur l'icône ouvre un petit menu : *Ouvrir Reader*, *Tester la voix*, *Quitter*.
+
+### Menu de l'icône (Linux)
+
+Clic droit ou gauche sur l'icône :
 
 | Entrée | Rôle |
 |---|---|
@@ -65,7 +88,7 @@ Menu de l'icône (clic droit ou gauche) :
 | Volume | 25 % à 100 % |
 | Langue | Automatique (détection FR/EN), Français ou English |
 | Raccourci | AltGr+Shift, Ctrl+Shift, Ctrl+Alt+Space… |
-| Lancer au démarrage | registre `Run` sous Windows, `~/.config/autostart` sous Linux |
+| Lancer au démarrage | fichier `~/.config/autostart/reader.desktop` |
 | Ouvrir le dossier des réglages | `settings.json` et le journal `reader.log` |
 
 ### Réglages (`settings.json`)
@@ -176,6 +199,7 @@ cargo test --release
 
 Autres commandes utiles :
 
+- `reader --settings` : ouvre la fenêtre de réglages (Windows) ; `reader --background` : démarre sans fenêtre ;
 - `reader --speak-test sortie.wav --voice 3 --lang en --text "Hello"` : synthèse dans un fichier, sans carte son ;
 - `scripts/make-appimage.sh 0.1.0` : construit l'AppImage ;
 - `cargo deb --no-build` : construit le .deb (avec [cargo-deb](https://crates.io/crates/cargo-deb)) ;
@@ -204,6 +228,7 @@ src/
   hotkey/          windows (hook bas niveau), x11, evdev, portal
   selection/       windows (UI Automation, presse-papier), linux (PRIMARY)
   tray/            menu commun + icône Windows / Linux
+  gui/             fenêtre de réglages Windows (WebView2) : protocol.rs + ui/ (HTML, CSS, JS)
   platform/        démarrage et boucle d'événements par système
 ```
 

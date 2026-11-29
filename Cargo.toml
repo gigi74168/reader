@@ -1,6 +1,6 @@
 [package]
 name = "reader"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Lit à voix haute le texte sélectionné, avec une voix neuronale locale."
 license = "MIT"
@@ -21,6 +21,9 @@ simplelog = "0.12"
 
 [target.'cfg(windows)'.dependencies]
 tray-icon = { version = "0.27", default-features = false }
+# Fenêtre de réglages : page HTML affichée par WebView2 (intégré à Windows 10/11).
+tao = "0.38"
+wry = "0.58"
 windows = { version = "0.62", features = [
     "Win32_Foundation",
     "Win32_System_Com",

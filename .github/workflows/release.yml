@@ -56,7 +56,9 @@ jobs:
         run: cargo build --release --locked
       - name: Vérification rapide du binaire
         shell: bash
-        run: target/release/reader --speak-test smoke.wav && test -s smoke.wav
+        run: |
+          target/release/reader --speak-test smoke.wav && test -s smoke.wav
+          target/release/reader --settings --self-test
       - name: Inno Setup
         shell: pwsh
         run: |

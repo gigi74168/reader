@@ -2,6 +2,19 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.2.0] - 2026-11-29
+
+### Ajouté
+- **Fenêtre de réglages sous Windows** : un clic sur l'icône (ou le menu Démarrer) l'ouvre. On y choisit
+  et écoute les 10 voix, on essaie sa propre phrase, on règle vitesse, volume et langue, on capture un
+  nouveau raccourci au clavier, et on active le lancement au démarrage. Thème clair ou sombre selon Windows.
+- `reader --toggle` fonctionne désormais aussi sous Windows.
+
+### Modifié
+- Windows : le clic droit sur l'icône ouvre un menu réduit (Ouvrir Reader, Tester la voix, Quitter).
+- Windows : le lancement à l'ouverture de session utilise `--background`, donc aucune fenêtre ne s'ouvre au démarrage.
+  Le réglage existant est mis à jour automatiquement.
+
 ## [0.1.0] - 2026-11-29
 
 Première version.
