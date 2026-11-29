@@ -52,8 +52,29 @@ wl-clipboard-rs = "0.9"
 # Mode optionnel : lecture passive de /dev/input (groupe « input »).
 evdev = "0.13"
 
+[build-dependencies]
+winresource = "0.1"
+
 [dev-dependencies]
 tempfile = "3"
+
+# Paquet .deb (cargo deb --no-build, après scripts/fetch-voices.sh).
+[package.metadata.deb]
+maintainer = "gigi74168 <https://github.com/gigi74168/reader>"
+copyright = "2026, gigi74168 et contributeurs (MIT) ; modèle vocal Supertonic 3 (OpenRAIL-M)"
+extended-description = """Lit à voix haute le texte sélectionné avec une voix neuronale locale (Supertonic 3), \
+hors ligne. Icône dans la zone de notification, raccourci AltGr+Shift (X11) ou reader --toggle (Wayland)."""
+section = "utils"
+priority = "optional"
+depends = "$auto"
+assets = [
+    ["target/release/reader", "usr/bin/", "755"],
+    ["voices/supertonic-3/*", "usr/share/reader/voices/supertonic-3/", "644"],
+    ["packaging/io.github.gigi74168.Reader.desktop", "usr/share/applications/", "644"],
+    ["assets/icon.png", "usr/share/icons/hicolor/256x256/apps/io.github.gigi74168.Reader.png", "644"],
+    ["THIRD_PARTY_LICENSES.md", "usr/share/doc/reader/", "644"],
+    ["README.md", "usr/share/doc/reader/", "644"],
+]
 
 [profile.release]
 opt-level = 3

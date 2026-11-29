@@ -48,6 +48,10 @@ jobs:
         if: runner.os == 'Linux'
         run: scripts/fetch-voices.sh
 
+      - name: Licence du modèle (affichée pour relecture)
+        if: runner.os == 'Linux'
+        run: test -s voices/supertonic-3/MODEL_LICENSE && cat voices/supertonic-3/MODEL_LICENSE
+
       - name: Téléchargement du modèle vocal (Windows)
         if: runner.os == 'Windows'
         shell: pwsh

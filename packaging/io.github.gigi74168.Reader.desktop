@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Reader
+GenericName=Lecture à voix haute
+Comment=Lit à voix haute le texte sélectionné, hors ligne
+Exec=reader
+Icon=io.github.gigi74168.Reader
+Terminal=false
+Categories=Utility;Accessibility;
+Keywords=tts;voix;lecture;speech;
+StartupNotify=false

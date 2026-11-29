@@ -9,7 +9,18 @@ Get-Content scripts/voice.env | Where-Object { $_ -match '^\s*([A-Z_0-9]+)=(.*)$
 }
 
 $dest = 'voices/supertonic-3'
-if (Test-Path "$dest/tts.json") { Write-Host "Modèle déjà présent dans $dest"; exit 0 }
+function Get-ModelLicense {
+    if (Test-Path "$dest/MODEL_LICENSE") { return }
+    foreach ($url in @($cfg.VOICE_LICENSE_URL, $cfg.VOICE_LICENSE_URL_ALT)) {
+        try {
+            Invoke-WebRequest -Uri $url -OutFile "$dest/MODEL_LICENSE"
+            if ((Get-Content -Raw "$dest/MODEL_LICENSE") -match 'rail') { Write-Host "Licence du modèle récupérée ($url)"; return }
+        } catch { }
+    }
+    Remove-Item -ErrorAction SilentlyContinue "$dest/MODEL_LICENSE"
+    Write-Warning "Licence du modèle non téléchargée (nécessaire pour publier une release)"
+}
+if (Test-Path "$dest/tts.json") { Write-Host "Modèle déjà présent dans $dest"; Get-ModelLicense; exit 0 }
 New-Item -ItemType Directory -Force voices | Out-Null
 $archive = "voices/$($cfg.VOICE_ARCHIVE).tar.bz2"
 Invoke-WebRequest -Uri $cfg.VOICE_URL -OutFile $archive
@@ -19,4 +30,5 @@ tar -xjf $archive -C voices   # tar.exe est fourni avec Windows 10 et 11
 if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }
 Move-Item "voices/$($cfg.VOICE_ARCHIVE)" $dest
 Remove-Item $archive
+Get-ModelLicense
 Write-Host "Modèle installé dans $dest"

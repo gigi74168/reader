@@ -1,0 +1,138 @@
+name: Release
+
+# Déclenché par un tag de version, ex. : git tag v0.1.0 && git push origin v0.1.0
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Construire les installeurs sans publier de release"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Vérifie que le tag correspond à Cargo.toml
+        run: |
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Le tag ${GITHUB_REF_NAME} ne correspond pas à la version ${version} de Cargo.toml"
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+  windows:
+    name: Installeur Windows x64
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/cache@v4
+        with:
+          path: voices
+          key: voice-${{ hashFiles('scripts/voice.env') }}
+      - name: Modèle vocal
+        shell: pwsh
+        run: |
+          ./scripts/fetch-voices.ps1
+          if (-not (Test-Path voices/supertonic-3/MODEL_LICENSE)) { throw "Licence du modèle manquante" }
+      - name: Compilation
+        run: cargo build --release --locked
+      - name: Vérification rapide du binaire
+        shell: bash
+        run: target/release/reader --speak-test smoke.wav && test -s smoke.wav
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            choco install innosetup -y --no-progress
+            $env:Path += ";${env:ProgramFiles(x86)}\Inno Setup 6"
+          }
+          iscc /DAppVersion=${{ needs.version.outputs.version }} installer\reader.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*.exe
+
+  linux:
+    name: AppImage et .deb Linux x64
+    needs: version
+    # Ubuntu 22.04 : glibc plus ancienne, donc compatible avec plus de distributions.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dépendances système
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/cache@v4
+        with:
+          path: voices
+          key: voice-${{ hashFiles('scripts/voice.env') }}
+      - name: Modèle vocal
+        run: |
+          scripts/fetch-voices.sh
+          test -s voices/supertonic-3/MODEL_LICENSE
+      - name: Compilation
+        run: cargo build --release --locked
+      - name: Vérification rapide du binaire
+        run: target/release/reader --speak-test smoke.wav && test -s smoke.wav
+      - name: AppImage
+        run: scripts/make-appimage.sh ${{ needs.version.outputs.version }}
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deb
+      - name: Paquet .deb
+        run: cargo deb --no-build --no-strip --output dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+
+  publish:
+    name: Publication de la release
+    needs: [version, windows, linux]
+    if: github.ref_type == 'tag' || inputs.dry_run == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Notes de version (extraites de CHANGELOG.md) et sommes SHA-256
+        run: |
+          version=${{ needs.version.outputs.version }}
+          awk -v v="$version" '
+            /^## / { if (found) exit; if (index($0, "[" v "]")) { found=1; next } }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "::error::Section [$version] absente de CHANGELOG.md"; exit 1; }
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          { echo; echo '### Sommes SHA-256'; echo '```'; cat dist/SHA256SUMS.txt; echo '```'; } >> notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.version.outputs.version }}
+          name: Reader ${{ needs.version.outputs.version }}
+          body_path: notes.md
+          files: dist/*
