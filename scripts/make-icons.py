@@ -1,6 +1,6 @@
 """Génère les icônes de Reader (à relancer seulement si le dessin change).
 
-Dessin sobre : un carré arrondi ardoise, une bulle de parole blanche
+Dessin sobre : un carré arrondi terracotta, une bulle de parole couleur papier
 et trois ondes sonores. Produit :
   assets/icon.png       256×256 (AppImage, .deb)
   assets/icon.ico       16 → 256 (installeur et exe Windows)
@@ -12,8 +12,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / "assets"
-BG = (45, 55, 72, 255)       # ardoise
-FG = (255, 255, 255, 255)
+BG = (192, 82, 42, 255)      # terracotta (accent de la charte « Style Paul »)
+FG = (253, 250, 246, 255)    # surface papier
 
 
 def draw(size: int) -> Image.Image:

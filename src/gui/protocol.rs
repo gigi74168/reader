@@ -165,7 +165,7 @@ impl Session {
             }
             Request::Test { voice, text } => {
                 if env.send(&Command::Test { voice, text }).is_none() {
-                    error = Some("Reader n'est pas lancé : relancez-le depuis le menu Démarrer.".into());
+                    error = Some("Reader n'est pas lancé : relance-le depuis le menu Démarrer.".into());
                 } else {
                     speaking = true;
                 }
@@ -234,11 +234,11 @@ pub fn apply_set(s: &mut Settings, key: &str, value: &Value) -> Result<(), Strin
 
 fn hotkey_error(value: &str) -> String {
     if value.trim().is_empty() {
-        "Aucune touche détectée. Cliquez sur « Modifier », puis appuyez sur la combinaison.".into()
+        "Aucune touche détectée. Clique sur « Modifier », puis appuie sur la combinaison.".into()
     } else {
         format!(
-            "« {value} » ne peut pas servir de raccourci. Utilisez au moins deux touches de modification \
-             (Ctrl, Alt, AltGr, Shift, Windows), ou une touche de modification et une lettre, un chiffre, Espace ou F1–F24."
+            "« {value} » ne peut pas servir de raccourci. Utilise au moins deux touches de modification \
+             (Ctrl, Alt, AltGr, Shift, Windows), ou une touche de modification et une lettre, un chiffre, Espace ou F1 à F24."
         )
     }
 }

@@ -53,7 +53,7 @@ Source: "..\voices\supertonic-3\*"; DestDir: "{app}\voices\supertonic-3"; Flags:
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"
 Source: "..\THIRD_PARTY_LICENSES.md"; DestDir: "{app}"
 Source: "..\licenses\*"; DestDir: "{app}\licenses"
-Source: "..\assets\fonts\OFL.txt"; DestDir: "{app}\licenses"; DestName: "Atkinson-Hyperlegible-Next-OFL.txt"
+Source: "..\assets\fonts\SNPro-OFL.txt"; DestDir: "{app}\licenses"
 Source: "..\README.md"; DestDir: "{app}"
 
 [Icons]

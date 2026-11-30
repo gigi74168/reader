@@ -72,7 +72,8 @@ Cliquez sur l'icône de Reader dans la zone de notification, ou lancez Reader de
 - **Lancer Reader à l'ouverture de session** : Reader démarre alors discrètement, sans ouvrir de fenêtre.
 - **Options avancées** : qualité de la voix, libération de la mémoire, dossier des réglages, journal.
 
-La fenêtre suit le thème clair ou sombre de Windows. Elle utilise WebView2, déjà présent dans Windows 10 et 11.
+La fenêtre suit la charte graphique « Style Paul » (police SN Pro, icônes Papicons, papier chaud et terracotta)
+et le thème clair ou sombre de Windows. Elle utilise WebView2, déjà présent dans Windows 10 et 11.
 Elle ne consomme de la mémoire que lorsqu'elle est ouverte.
 
 Le clic droit sur l'icône ouvre un petit menu : *Ouvrir Reader*, *Tester la voix*, *Quitter*.
@@ -240,6 +241,7 @@ src/
   d'usage illégal…). Texte complet : [licenses/Supertonic-3-OpenRAIL-M.txt](licenses/Supertonic-3-OpenRAIL-M.txt).
   Ces restrictions font partie des conditions d'utilisation de Reader (voir la fin de [LICENSE](LICENSE)).
 - Moteur **sherpa-onnx** : Apache-2.0 ; **ONNX Runtime** : MIT.
+- Fenêtre de réglages : police **SN Pro** (OFL) et icônes **Papicons** (MIT).
 - Détail de toutes les dépendances : [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 Pourquoi pas les voix Piper ? sherpa-onnx 2.x ne les phonétise plus lui-même : il faudrait embarquer

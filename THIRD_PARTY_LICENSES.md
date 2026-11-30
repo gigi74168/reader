@@ -15,10 +15,12 @@ Reader est sous licence MIT (voir `LICENSE`). Il embarque les composants suivant
 - Source : <https://github.com/supertone-inc/supertonic>. Conversion pour sherpa-onnx :
   <https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models>.
 
-## Police de la fenêtre de réglages (Windows)
+## Fenêtre de réglages (Windows)
 
-- **Atkinson Hyperlegible Next** (Braille Institute) : SIL Open Font License 1.1 —
-  <https://github.com/googlefonts/atkinson-hyperlegible-next> (texte : `assets/fonts/OFL.txt`).
+- Police **SN Pro** (Tobias Whetton, Supernotes) : SIL Open Font License 1.1 —
+  <https://github.com/supernotes/sn-pro> (texte : `assets/fonts/SNPro-OFL.txt`).
+- Icônes **Papicons** (Association Papillon) : MIT — <https://icons.papillon.bzh>
+  (texte : `licenses/Papicons-MIT.txt` ; tracés extraits par `scripts/papicons.py`).
 
 ## Moteur de synthèse
 

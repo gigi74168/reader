@@ -10,26 +10,48 @@ let state = null;
 let pollTimer = null;
 let capturing = false;
 
-// ---------- Signature de voix (bande d'onde de l'en-tête) ----------
+// ---------- Icônes Papicons ----------
 
-const BARS = 44;
+function icon(name) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("icon");
+  for (const [d, rule] of window.PAPICONS[name] || []) {
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", d);
+    if (rule) path.setAttribute("fill-rule", rule);
+    svg.appendChild(path);
+  }
+  return svg;
+}
+
+function setIcon(el, name) {
+  el.textContent = "";
+  el.appendChild(icon(name));
+}
+
+document.querySelectorAll("[data-icon]").forEach((el) => setIcon(el, el.dataset.icon));
+
+// ---------- Signature de la voix (bande d'onde) ----------
+
+const BARS = 46;
 const wave = $("wave");
 for (let i = 0; i < BARS; i++) {
   const bar = document.createElement("i");
-  // Décalage d'animation propre à chaque barre, pour un mouvement non uniforme.
   bar.style.setProperty("--d", ((i * 0.37) % 0.9).toFixed(2));
   wave.appendChild(bar);
 }
 
-/** Forme d'onde déterministe pour une voix : texture plus serrée pour les voix féminines. */
+/** Forme d'onde propre à chaque voix : texture plus serrée pour les voix de femmes. */
 function drawSignature(voice) {
   const fine = voice < 5 ? 1.6 : 1.0;
   const seed = (voice % 5) + 1;
   [...wave.children].forEach((bar, i) => {
     const x = i / (BARS - 1);
     const envelope = Math.sin(Math.PI * x) ** 0.6;
-    const texture =
-      Math.abs(Math.sin(x * 9 * fine + seed) * 0.6 + Math.sin(x * 23 * fine + seed * 2.3) * 0.4);
+    const texture = Math.abs(Math.sin(x * 9 * fine + seed) * 0.6 + Math.sin(x * 23 * fine + seed * 2.3) * 0.4);
     bar.style.setProperty("--h", (0.12 + 0.88 * envelope * texture).toFixed(3));
   });
 }
@@ -44,12 +66,12 @@ function renderVoices() {
       .filter((v) => v.group === group)
       .forEach((v, index) => {
         const chip = document.createElement("button");
+        const selected = v.id === state.settings.voice;
         chip.type = "button";
         chip.className = "chip";
         chip.setAttribute("role", "radio");
         chip.setAttribute("aria-label", v.label);
-        chip.setAttribute("aria-checked", String(v.id === state.settings.voice));
-        chip.tabIndex = v.id === state.settings.voice ? 0 : -1;
+        chip.setAttribute("aria-checked", String(selected));
         chip.title = v.label;
         chip.textContent = String(index + 1);
         chip.dataset.voice = v.id;
@@ -68,24 +90,20 @@ document.querySelector(".voices").addEventListener("click", (e) => {
   chip.classList.add("playing");
 });
 
-// Flèches du clavier dans le groupe de voix (comportement d'un groupe radio).
+// Flèches du clavier dans les voix (comportement d'un groupe radio).
 document.querySelector(".voices").addEventListener("keydown", (e) => {
   const delta = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
   if (delta === undefined || !e.target.classList.contains("chip")) return;
   e.preventDefault();
   const chips = [...document.querySelectorAll(".chip")];
-  const next = chips[(chips.indexOf(e.target) + delta + chips.length) % chips.length];
-  next.focus();
+  chips[(chips.indexOf(e.target) + delta + chips.length) % chips.length].focus();
 });
 
 // ---------- Écouter / Arrêter ----------
 
 $("trial").addEventListener("submit", (e) => {
   e.preventDefault();
-  if (state && state.speaking) {
-    send({ type: "stop" });
-    return;
-  }
+  if (state && state.speaking) return send({ type: "stop" });
   const text = $("trial-text").value.trim();
   send({ type: "test", text: text || null });
 });
@@ -95,20 +113,18 @@ function pollWhileSpeaking() {
   if (state.speaking) pollTimer = setTimeout(() => send({ type: "status" }), 300);
 }
 
-// ---------- Curseurs et langue ----------
+// ---------- Curseurs et sélecteurs ----------
 
 const fmt = {
   speed: (v) => Number(v).toFixed(2).replace(".", ",") + "×",
   volume: (v) => Math.round(v * 100) + " %",
-  quality: (v) => (v <= 5 ? "rapide" : v >= 10 ? "naturelle" : "équilibrée"),
 };
 
 function bindRange(id, key, format) {
   const input = $(id);
   const update = () => {
     $(id + "-out").textContent = format(input.value);
-    const fill = ((input.value - input.min) / (input.max - input.min)) * 100;
-    input.style.setProperty("--fill", fill + "%");
+    input.style.setProperty("--fill", ((input.value - input.min) / (input.max - input.min)) * 100 + "%");
   };
   input.addEventListener("input", update);
   input.addEventListener("change", () => send({ type: "set", key, value: Number(input.value) }));
@@ -116,37 +132,55 @@ function bindRange(id, key, format) {
 }
 const updateSpeed = bindRange("speed", "speed", fmt.speed);
 const updateVolume = bindRange("volume", "volume", fmt.volume);
-const updateQuality = bindRange("quality", "quality_steps", fmt.quality);
 
-$("language").addEventListener("click", (e) => {
-  const b = e.target.closest("button");
-  if (b) send({ type: "set", key: "language", value: b.dataset.value });
-});
+/** Sélecteur segmenté relié à un réglage. `numeric` : la valeur est un nombre. */
+function bindSegmented(id, key, numeric) {
+  $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) send({ type: "set", key, value: numeric ? Number(b.dataset.value) : b.dataset.value });
+  });
+}
+bindSegmented("language", "language", false);
+bindSegmented("quality", "quality_steps", true);
+bindSegmented("unload", "unload_after_minutes", true);
 
-$("unload").addEventListener("change", (e) =>
-  send({ type: "set", key: "unload_after_minutes", value: Number(e.target.value) })
-);
+/** Marque le segment actif ; pour une valeur numérique, le plus proche. */
+function selectSegment(id, value, numeric) {
+  const buttons = [...$(id).querySelectorAll("button")];
+  let best = buttons[0];
+  if (numeric) {
+    for (const b of buttons) if (Math.abs(b.dataset.value - value) < Math.abs(best.dataset.value - value)) best = b;
+    if (value === 0) best = buttons.find((b) => b.dataset.value === "0") || best;
+  } else best = buttons.find((b) => b.dataset.value === value) || best;
+  buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === best)));
+}
 
-$("autostart").addEventListener("change", (e) => send({ type: "autostart", value: e.target.checked }));
+$("autostart").addEventListener("click", () => send({ type: "autostart", value: !state.autostart }));
 
 document.querySelectorAll("[data-open]").forEach((b) =>
   b.addEventListener("click", () => send({ type: "open", what: b.dataset.open }))
 );
 
+$("h-advanced").addEventListener("click", (e) => {
+  const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
+  e.currentTarget.setAttribute("aria-expanded", String(open));
+  $("advanced").hidden = !open;
+  if (open) $("advanced").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
 // ---------- Raccourci ----------
+
+function keyLabel(k) {
+  return k === "Super" ? "Windows" : k === "Space" ? "Espace" : k;
+}
 
 function renderKeys(label) {
   const box = $("keys");
   box.textContent = "";
-  label.split("+").forEach((k, i) => {
-    if (i) {
-      const plus = document.createElement("span");
-      plus.className = "plus";
-      plus.textContent = "+";
-      box.appendChild(plus);
-    }
+  box.classList.remove("capturing");
+  label.split("+").forEach((k) => {
     const kbd = document.createElement("kbd");
-    kbd.textContent = k === "Super" ? "Windows" : k === "Space" ? "Espace" : k;
+    kbd.textContent = keyLabel(k);
     box.appendChild(kbd);
   });
 }
@@ -162,15 +196,14 @@ function keyName(code) {
   let m = /^Key([A-Z])$/.exec(code) || /^Digit([0-9])$/.exec(code);
   if (m) return m[1];
   m = /^F([0-9]{1,2})$/.exec(code);
-  if (m) return "F" + m[1];
-  return null;
+  return m ? "F" + m[1] : null;
 }
 
 const ORDER = ["Ctrl", "Alt", "AltGr", "Shift", "Super"];
-let down = new Map(); // code → { name, time }
+let down = new Map();
 let seen = new Map(); // nom → heure d'appui
 
-/** Combinaison capturée. Sous Windows, AltGr envoie aussi un faux Ctrl gauche juste avant : on l'écarte. */
+/** Combinaison capturée. AltGr envoie aussi un faux Ctrl gauche juste avant : on l'écarte. */
 function chordFromSeen() {
   const names = new Map(seen);
   if (names.has("AltGr") && names.has("Ctrl") && Math.abs(names.get("AltGr") - names.get("Ctrl")) < 60) {
@@ -181,22 +214,22 @@ function chordFromSeen() {
   return [...mods, ...others].join("+");
 }
 
+const HELP = "Un second appui arrête la lecture.";
+
 function startCapture() {
   capturing = true;
   down = new Map();
   seen = new Map();
+  $("keys").textContent = "Appuie sur la combinaison…";
   $("keys").classList.add("capturing");
-  $("keys").textContent = "Appuyez sur la combinaison voulue…";
   $("change-key").textContent = "Annuler";
-  $("key-help").textContent = "Maintenez les touches puis relâchez-les. Échap pour annuler.";
+  $("key-help").textContent = "Maintiens les touches, puis relâche-les. Échap pour annuler.";
 }
 
 function endCapture(value) {
   capturing = false;
-  $("keys").classList.remove("capturing");
   $("change-key").textContent = "Modifier";
-  $("key-help").textContent =
-    "Sélectionnez un texte n'importe où, puis appuyez sur ce raccourci. Appuyez à nouveau pour arrêter.";
+  $("key-help").textContent = HELP;
   if (value !== undefined) send({ type: "hotkey", value });
   else renderKeys(state.settings.hotkey);
 }
@@ -237,18 +270,21 @@ function setStatus() {
   const s = $("status");
   s.classList.toggle("speaking", state.speaking);
   s.classList.toggle("offline", !state.running);
-  if (!state.running) s.textContent = "Reader démarre… Si rien ne se passe, relancez-le depuis le menu Démarrer.";
-  else if (state.speaking) s.textContent = "Lecture en cours";
-  else s.textContent = "Prêt. Sélectionnez un texte puis appuyez sur " + state.settings.hotkey.replaceAll("+", " + ") + ".";
+  $("status-text").textContent = !state.running ? "Démarrage" : state.speaking ? "Lecture" : "Prêt";
+  $("hint").textContent = state.running
+    ? "Sélectionne un texte, puis appuie sur " + state.settings.hotkey.split("+").map(keyLabel).join(" + ") + "."
+    : "Reader démarre. Si ça dure, relance-le depuis le menu Démarrer.";
 }
 
-function showMessage(text, isError) {
-  const m = $("message");
-  m.hidden = !text;
-  m.textContent = text || "";
-  m.classList.toggle("error", !!isError);
-  clearTimeout(showMessage.timer);
-  if (text) showMessage.timer = setTimeout(() => (m.hidden = true), isError ? 6000 : 3000);
+function showToast(text, isError) {
+  const t = $("toast");
+  clearTimeout(showToast.timer);
+  t.hidden = !text;
+  if (!text) return;
+  $("toast-text").textContent = text;
+  setIcon($("toast-icon"), isError ? "alert" : "check");
+  t.classList.toggle("error", !!isError);
+  showToast.timer = setTimeout(() => (t.hidden = true), isError ? 6000 : 3000);
 }
 
 window.reader = {
@@ -256,38 +292,31 @@ window.reader = {
     const first = state === null;
     state = next;
     const s = state.settings;
+    const voice = state.voices.find((v) => v.id === s.voice);
 
     renderVoices();
+    $("voice-name").textContent = voice ? voice.label.replace(/ \(.*\)$/, "") : "";
     drawSignature(s.voice);
     wave.classList.toggle("speaking", state.speaking);
     if (!state.speaking) document.querySelectorAll(".chip.playing").forEach((c) => c.classList.remove("playing"));
-    $("listen").textContent = state.speaking ? "Arrêter" : "Écouter";
+    setIcon($("listen"), state.speaking ? "pause" : "play");
+    $("listen").setAttribute("aria-label", state.speaking ? "Arrêter" : "Écouter");
 
     if (!$("speed").matches(":active")) $("speed").value = s.speed;
     if (!$("volume").matches(":active")) $("volume").value = s.volume;
-    $("quality").value = s.quality_steps;
     updateSpeed();
     updateVolume();
-    updateQuality();
-    document.querySelectorAll("#language button").forEach((b) => {
-      const on = b.dataset.value === s.language;
-      b.setAttribute("aria-checked", String(on));
-    });
-    const unload = $("unload");
-    if (![...unload.options].some((o) => Number(o.value) === s.unload_after_minutes)) {
-      unload.add(new Option(`après ${s.unload_after_minutes} min sans lecture`, s.unload_after_minutes));
-    }
-    unload.value = String(s.unload_after_minutes);
-    $("autostart").checked = state.autostart;
+    selectSegment("language", s.language, false);
+    selectSegment("quality", s.quality_steps, true);
+    selectSegment("unload", s.unload_after_minutes, true);
+    $("autostart").setAttribute("aria-pressed", String(state.autostart));
     if (!capturing) renderKeys(s.hotkey);
     $("version").textContent = "Reader " + state.version;
 
     setStatus();
-    // Erreur ou confirmation : affichée. Sinon, une ancienne erreur disparaît
-    // (l'action suivante a réussi) mais une confirmation récente reste visible.
-    if (state.error) showMessage(state.error, true);
-    else if (state.notice) showMessage(state.notice, false);
-    else if (first || $("message").classList.contains("error")) showMessage("");
+    if (state.error) showToast(state.error, true);
+    else if (state.notice) showToast(state.notice, false);
+    else if (first) showToast("");
 
     pollWhileSpeaking();
     // L'appli principale vient peut-être d'être lancée par la fenêtre : on revérifie.

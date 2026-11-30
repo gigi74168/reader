@@ -109,12 +109,10 @@ mod win {
             "/app.css" => (include_bytes!("ui/app.css"), "text/css; charset=utf-8"),
             "/app.js" => (include_bytes!("ui/app.js"), "text/javascript; charset=utf-8"),
             "/icon.png" => (include_bytes!("../../assets/icon.png"), "image/png"),
-            "/fonts/regular.woff2" => {
-                (include_bytes!("../../assets/fonts/AtkinsonHyperlegibleNext-Regular.woff2"), "font/woff2")
-            }
-            "/fonts/semibold.woff2" => {
-                (include_bytes!("../../assets/fonts/AtkinsonHyperlegibleNext-SemiBold.woff2"), "font/woff2")
-            }
+            "/icons.js" => (include_bytes!("ui/icons.js"), "text/javascript; charset=utf-8"),
+            "/fonts/regular.woff2" => (include_bytes!("../../assets/fonts/SNPro-Regular.woff2"), "font/woff2"),
+            "/fonts/semibold.woff2" => (include_bytes!("../../assets/fonts/SNPro-Semibold.woff2"), "font/woff2"),
+            "/fonts/bold.woff2" => (include_bytes!("../../assets/fonts/SNPro-Bold.woff2"), "font/woff2"),
             _ => return None,
         })
     }
@@ -160,8 +158,8 @@ mod win {
         let icon = Icon::from_rgba(crate::icon::RGBA_64.to_vec(), 64, 64).ok();
         let window = WindowBuilder::new()
             .with_title(TITLE)
-            .with_inner_size(LogicalSize::new(500.0, 800.0))
-            .with_min_inner_size(LogicalSize::new(420.0, 520.0))
+            .with_inner_size(LogicalSize::new(480.0, 820.0))
+            .with_min_inner_size(LogicalSize::new(400.0, 520.0))
             .with_window_icon(icon)
             .with_theme(None) // suit le thème de Windows
             .with_visible(false) // affichée une fois la page prête : pas de flash blanc
@@ -228,7 +226,7 @@ mod win {
     fn webview2_missing(detail: &str) {
         let text = HSTRING::from(format!(
             "La fenêtre de réglages a besoin de Microsoft Edge WebView2, normalement inclus dans Windows 10 et 11.\n\n\
-             Installez « WebView2 Runtime » depuis le site de Microsoft, puis réessayez.\n\nDétail : {detail}"
+             Installe « WebView2 Runtime » depuis le site de Microsoft, puis réessaie.\n\nDétail : {detail}"
         ));
         unsafe {
             MessageBoxW(None, &text, w!("Reader"), MB_OK | MB_ICONERROR);

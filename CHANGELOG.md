@@ -2,6 +2,15 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.3.0] - 2026-11-30
+
+### Modifié
+- Nouvelle fenêtre de réglages, refaite selon la charte « Style Paul » : police SN Pro, icônes Papicons,
+  papier chaud et terracotta, cartes façon réglages iOS, capsules et interrupteur iOS. Textes au tutoiement.
+- La voix actuelle et l'essai d'une phrase sont regroupés en haut ; qualité et mémoire se règlent
+  avec des sélecteurs plutôt que des listes.
+- Nouvelle icône terracotta, assortie à la charte.
+
 ## [0.2.0] - 2026-11-29
 
 ### Ajouté
