@@ -2,6 +2,19 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [0.4.0] - 2026-11-30
+
+### Ajouté
+- Animations dans la fenêtre de réglages :
+  - entrée en cascade à l'ouverture ;
+  - bande d'onde qui respire au repos, s'anime pendant la lecture et ondule au changement de voix ;
+  - effet « touche » sur les boutons, et remplissage de la voix choisie avec un anneau pendant l'écoute ;
+  - bouton ▶/⏸ qui pivote, avec un halo pendant la lecture ;
+  - pastille glissante dans les sélecteurs, et interrupteur à rebond ;
+  - touches du raccourci qui apparaissent une à une, et tremblement si la combinaison est refusée ;
+  - dépliage en douceur de « Avancé », et messages qui arrivent par le bas.
+- Tout est désactivé si Windows demande de réduire les animations (Accessibilité → Effets visuels).
+
 ## [0.3.0] - 2026-11-30
 
 ### Modifié

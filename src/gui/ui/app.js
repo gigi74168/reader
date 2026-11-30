@@ -41,6 +41,7 @@ const wave = $("wave");
 for (let i = 0; i < BARS; i++) {
   const bar = document.createElement("i");
   bar.style.setProperty("--d", ((i * 0.37) % 0.9).toFixed(2));
+  bar.style.setProperty("--i", i);
   wave.appendChild(bar);
 }
 
@@ -61,23 +62,35 @@ function drawSignature(voice) {
 function renderVoices() {
   for (const group of ["f", "m"]) {
     const box = $("voices-" + group);
-    box.textContent = "";
-    state.voices
-      .filter((v) => v.group === group)
-      .forEach((v, index) => {
-        const chip = document.createElement("button");
-        const selected = v.id === state.settings.voice;
-        chip.type = "button";
-        chip.className = "chip";
-        chip.setAttribute("role", "radio");
-        chip.setAttribute("aria-label", v.label);
-        chip.setAttribute("aria-checked", String(selected));
-        chip.title = v.label;
-        chip.textContent = String(index + 1);
-        chip.dataset.voice = v.id;
-        box.appendChild(chip);
-      });
+    if (!box.children.length) {
+      state.voices
+        .filter((v) => v.group === group)
+        .forEach((v, index) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip";
+          chip.setAttribute("role", "radio");
+          chip.setAttribute("aria-label", v.label);
+          chip.title = v.label;
+          chip.textContent = String(index + 1);
+          chip.dataset.voice = v.id;
+          chip.style.setProperty("--i", v.id);
+          box.appendChild(chip);
+        });
+      // Après l'entrée en cascade, les voix ne rejouent plus leur apparition.
+      setTimeout(() => box.classList.add("ready"), 900);
+    }
+    for (const chip of box.children) {
+      chip.setAttribute("aria-checked", String(Number(chip.dataset.voice) === state.settings.voice));
+    }
   }
+}
+
+/** Rejoue une animation CSS déclenchée par une classe. */
+function replay(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth; // force le navigateur à repartir de zéro
+  el.classList.add(cls);
 }
 
 document.querySelector(".voices").addEventListener("click", (e) => {
@@ -126,7 +139,12 @@ function bindRange(id, key, format) {
     $(id + "-out").textContent = format(input.value);
     input.style.setProperty("--fill", ((input.value - input.min) / (input.max - input.min)) * 100 + "%");
   };
-  input.addEventListener("input", update);
+  input.addEventListener("input", () => {
+    update();
+    replay($(id + "-out"), "bump");
+    clearTimeout(input.bumpTimer);
+    input.bumpTimer = setTimeout(() => $(id + "-out").classList.remove("bump"), 140);
+  });
   input.addEventListener("change", () => send({ type: "set", key, value: Number(input.value) }));
   return update;
 }
@@ -144,6 +162,24 @@ bindSegmented("language", "language", false);
 bindSegmented("quality", "quality_steps", true);
 bindSegmented("unload", "unload_after_minutes", true);
 
+document.querySelectorAll(".segmented").forEach((seg) => {
+  const thumb = document.createElement("span");
+  thumb.className = "thumb";
+  thumb.setAttribute("aria-hidden", "true");
+  seg.prepend(thumb);
+  seg.classList.add("no-anim"); // première position sans glissement
+});
+
+function moveThumb(seg) {
+  const active = seg.querySelector('button[aria-pressed="true"]');
+  const thumb = seg.querySelector(".thumb");
+  if (!active || !thumb || !active.offsetWidth) return;
+  thumb.style.width = active.offsetWidth + "px";
+  thumb.style.transform = `translateX(${active.offsetLeft}px)`;
+  requestAnimationFrame(() => seg.classList.remove("no-anim"));
+}
+window.addEventListener("resize", () => document.querySelectorAll(".segmented").forEach(moveThumb));
+
 /** Marque le segment actif ; pour une valeur numérique, le plus proche. */
 function selectSegment(id, value, numeric) {
   const buttons = [...$(id).querySelectorAll("button")];
@@ -153,6 +189,7 @@ function selectSegment(id, value, numeric) {
     if (value === 0) best = buttons.find((b) => b.dataset.value === "0") || best;
   } else best = buttons.find((b) => b.dataset.value === value) || best;
   buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === best)));
+  moveThumb($(id));
 }
 
 $("autostart").addEventListener("click", () => send({ type: "autostart", value: !state.autostart }));
@@ -163,9 +200,14 @@ document.querySelectorAll("[data-open]").forEach((b) =>
 
 $("h-advanced").addEventListener("click", (e) => {
   const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
+  const wrap = $("advanced-wrap");
   e.currentTarget.setAttribute("aria-expanded", String(open));
-  $("advanced").hidden = !open;
-  if (open) $("advanced").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  wrap.classList.toggle("open", open);
+  wrap.inert = !open;
+  if (open) {
+    document.querySelectorAll("#advanced .segmented").forEach(moveThumb);
+    setTimeout(() => wrap.scrollIntoView({ behavior: "smooth", block: "nearest" }), 200);
+  }
 });
 
 // ---------- Raccourci ----------
@@ -215,6 +257,7 @@ function chordFromSeen() {
 }
 
 const HELP = "Un second appui arrête la lecture.";
+let lastHotkeyAttempt = 0;
 
 function startCapture() {
   capturing = true;
@@ -230,7 +273,10 @@ function endCapture(value) {
   capturing = false;
   $("change-key").textContent = "Modifier";
   $("key-help").textContent = HELP;
-  if (value !== undefined) send({ type: "hotkey", value });
+  if (value !== undefined) {
+    lastHotkeyAttempt = Date.now();
+    send({ type: "hotkey", value });
+  }
   else renderKeys(state.settings.hotkey);
 }
 
@@ -270,7 +316,11 @@ function setStatus() {
   const s = $("status");
   s.classList.toggle("speaking", state.speaking);
   s.classList.toggle("offline", !state.running);
-  $("status-text").textContent = !state.running ? "Démarrage" : state.speaking ? "Lecture" : "Prêt";
+  const text = !state.running ? "Démarrage" : state.speaking ? "Lecture" : "Prêt";
+  if ($("status-text").textContent !== text) {
+    $("status-text").textContent = text;
+    replay($("status-text"), "swap");
+  }
   $("hint").textContent = state.running
     ? "Sélectionne un texte, puis appuie sur " + state.settings.hotkey.split("+").map(keyLabel).join(" + ") + "."
     : "Reader démarre. Si ça dure, relance-le depuis le menu Démarrer.";
@@ -279,12 +329,20 @@ function setStatus() {
 function showToast(text, isError) {
   const t = $("toast");
   clearTimeout(showToast.timer);
-  t.hidden = !text;
-  if (!text) return;
+  if (!text) {
+    t.hidden = true;
+    return;
+  }
   $("toast-text").textContent = text;
   setIcon($("toast-icon"), isError ? "alert" : "check");
   t.classList.toggle("error", !!isError);
-  showToast.timer = setTimeout(() => (t.hidden = true), isError ? 6000 : 3000);
+  t.classList.remove("leaving");
+  t.hidden = false;
+  replay(t, isError ? "error" : "ok");
+  showToast.timer = setTimeout(() => {
+    t.classList.add("leaving");
+    showToast.timer = setTimeout(() => (t.hidden = true), 240);
+  }, isError ? 6000 : 3000);
 }
 
 window.reader = {
@@ -295,12 +353,26 @@ window.reader = {
     const voice = state.voices.find((v) => v.id === s.voice);
 
     renderVoices();
-    $("voice-name").textContent = voice ? voice.label.replace(/ \(.*\)$/, "") : "";
+    const name = voice ? voice.label.replace(/ \(.*\)$/, "") : "";
+    if ($("voice-name").textContent !== name) {
+      $("voice-name").textContent = name;
+      if (!first) {
+        replay($("voice-name"), "swap");
+        replay(wave, "morph");
+        setTimeout(() => wave.classList.remove("morph"), 1200);
+      }
+    }
     drawSignature(s.voice);
     wave.classList.toggle("speaking", state.speaking);
     if (!state.speaking) document.querySelectorAll(".chip.playing").forEach((c) => c.classList.remove("playing"));
-    setIcon($("listen"), state.speaking ? "pause" : "play");
-    $("listen").setAttribute("aria-label", state.speaking ? "Arrêter" : "Écouter");
+    const listen = $("listen");
+    const wasSpeaking = listen.classList.contains("speaking");
+    if (first || wasSpeaking !== state.speaking) {
+      setIcon(listen, state.speaking ? "pause" : "play");
+      listen.classList.toggle("speaking", state.speaking);
+      if (!first) replay(listen, "swap");
+    }
+    listen.setAttribute("aria-label", state.speaking ? "Arrêter" : "Écouter");
 
     if (!$("speed").matches(":active")) $("speed").value = s.speed;
     if (!$("volume").matches(":active")) $("volume").value = s.volume;
@@ -314,6 +386,7 @@ window.reader = {
     $("version").textContent = "Reader " + state.version;
 
     setStatus();
+    if (state.error && Date.now() - lastHotkeyAttempt < 1500) replay($("keys").closest(".item"), "shake");
     if (state.error) showToast(state.error, true);
     else if (state.notice) showToast(state.notice, false);
     else if (first) showToast("");

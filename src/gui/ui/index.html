@@ -20,7 +20,7 @@
     <!-- Voix actuelle et essai : l'action principale de l'écran. -->
     <section class="card hero" aria-labelledby="voice-name">
       <span class="label">Voix actuelle</span>
-      <p id="voice-name" class="metric">…</p>
+      <p class="metric"><span id="voice-name">…</span></p>
       <div id="wave" class="wave" aria-hidden="true"></div>
       <form id="trial" class="composer">
         <span class="composer-icon" data-icon="text"></span>
@@ -97,7 +97,8 @@
           Avancé <span data-icon="chevron-down"></span>
         </button>
       </h2>
-      <div id="advanced" class="card list" hidden>
+      <div id="advanced-wrap" class="collapse" inert>
+      <div id="advanced" class="card list">
         <div class="item">
           <span class="pill" data-icon="sparkles"></span>
           <span class="item-title" id="quality-label">Qualité</span>
@@ -133,6 +134,7 @@
           <span class="item-title">Licences</span>
           <span class="chevron" data-icon="chevron-right"></span>
         </button>
+      </div>
       </div>
     </section>
   </main>
